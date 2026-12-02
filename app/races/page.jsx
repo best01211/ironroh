@@ -1,13 +1,12 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RacesClient from '@/components/RacesClient';
-import { getRaces } from '@/lib/notion';
+import { getRaces } from '@/lib/data';
 
-export const revalidate = 900;
 export const metadata = { title: '대회 기록 · IronRoh' };
 
-export default async function RacesPage() {
-  const races = await getRaces();
+export default function RacesPage() {
+  const races = getRaces();
   return (
     <main>
       <Header active="/races" />

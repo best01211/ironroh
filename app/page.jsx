@@ -3,14 +3,13 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PhotoCard from '@/components/PhotoCard';
 import RaceRow from '@/components/RaceRow';
-import { getPhotos, getRaces, hasToken, localHero } from '@/lib/notion';
+import { getMainPhotos, getRaces, hero as heroSrc } from '@/lib/data';
 import { opt } from '@/lib/format';
 
-export const revalidate = 900;
-
-export default async function Home() {
-  const [photos, races] = await Promise.all([getPhotos({ bestOnly: true, limit: 6 }), getRaces()]);
-  const hero = localHero ? { src: localHero, name: 'IRONROH' } : photos[0];
+export default function Home() {
+  const races = getRaces();
+  const photos = getMainPhotos(6);
+  const hero = heroSrc ? { src: heroSrc, raceName: 'IRONROH' } : photos[0];
   const fullCount = races.filter((r) => r.kind === '마라톤' && r.result === 'Finish').length;
   const pbCount = races.filter((r) => r.pb).length;
 
@@ -20,7 +19,7 @@ export default async function Home() {
 
       <section className="hero">
         <div className="hero-bg">
-          {hero ? <img className="kb" src={opt(hero.src, 1920)} alt={hero.raceName || hero.name} /> : <div className="ph-in kb" />}
+          {hero ? <img className="kb" src={opt(hero.src, 1920)} alt={hero.raceName} /> : <div className="ph-in kb" />}
         </div>
         <div className="hero-shade" />
         <div className="hero-body">
@@ -37,9 +36,6 @@ export default async function Home() {
         <div className="stat"><b>{pbCount}</b><span>PB 경신</span></div>
       </section>
 
-      {!hasToken && (
-        <p className="notice">NOTION_TOKEN이 설정되지 않아 데이터를 불러오지 못했어요. README의 설정 방법을 확인해 주세요.</p>
-      )}
 
       <section className="sec">
         <div className="sec-head">

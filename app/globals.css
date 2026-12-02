@@ -77,6 +77,9 @@ button{font-family:inherit;cursor:pointer}
 .row:hover{padding-left:12px}
 .rd{flex:0 0 110px;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--mut)}
 .rn{flex:1 1 240px;font-size:20px;font-weight:700}
+.rn{display:flex;align-items:center;gap:14px}
+.rlogo{flex:0 0 auto;width:36px;height:36px;object-fit:contain;background:#fff;border-radius:6px;padding:3px}
+.race-logo{width:88px;height:88px;object-fit:contain;background:#fff;border-radius:12px;padding:8px}
 .rk{flex:0 0 100px;font-size:14px;color:var(--mut)}
 .rt{flex:0 0 120px;font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
 .rr{flex:0 0 70px;font-size:13px;color:var(--mut)}

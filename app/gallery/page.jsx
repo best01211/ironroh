@@ -1,13 +1,12 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GalleryClient from '@/components/GalleryClient';
-import { getPhotos } from '@/lib/notion';
+import { getGallery } from '@/lib/data';
 
-export const revalidate = 900;
 export const metadata = { title: '갤러리 · IronRoh' };
 
-export default async function GalleryPage() {
-  const photos = await getPhotos({ bestOnly: true });
+export default function GalleryPage() {
+  const photos = getGallery();
   return (
     <main>
       <Header active="/gallery" />

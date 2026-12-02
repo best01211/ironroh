@@ -3,25 +3,33 @@ import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PhotoCard from '@/components/PhotoCard';
-import { getRaces, getRace, getPhotos, getReview } from '@/lib/notion';
+import { getRaces, getRace, getGallery } from '@/lib/data';
 import { formatDate, opt } from '@/lib/format';
 
-export const revalidate = 900;
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getRaces().map((r) => ({ id: r.id }));
+}
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const race = getRace(id);
+  return { title: race ? `${race.name} · IronRoh` : 'IronRoh' };
+}
 
 export default async function RaceDetail({ params }) {
   const { id } = await params;
-  const [races, race, photos, review] = await Promise.all([
-    getRaces(),
-    getRace(id),
-    getPhotos({ raceId: id }),
-    getReview(id),
-  ]);
+  const races = getRaces();
+  const race = getRace(id);
   if (!race) notFound();
+  const photos = getGallery(id);
+  const review = race.review;
 
   const idx = races.findIndex((r) => r.id === id);
   const newer = idx > 0 ? races[idx - 1] : null;
   const older = idx >= 0 && idx < races.length - 1 ? races[idx + 1] : null;
-  const heroSrc = photos[0]?.src || null;
+  const heroSrc = race.main || photos[0]?.src || null;
 
   return (
     <main>
@@ -33,7 +41,10 @@ export default async function RaceDetail({ params }) {
 
       <div style={{ padding: '32px var(--px) 48px', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div className="eyebrow">{race.kind} · {formatDate(race.date)}</div>
-        <h1 className="title">{race.name}</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+          {race.logo && <img className="race-logo" src={opt(race.logo, 256)} alt={`${race.name} 로고`} />}
+          <h1 className="title">{race.name}</h1>
+        </div>
       </div>
 
       <div className="stats" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))', padding: '32px 0', marginBottom: 56 }}>

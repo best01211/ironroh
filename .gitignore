@@ -6,3 +6,4 @@ node_modules
 *.zip
 .claude/worktrees
 next-env.d.ts
+lib/data.generated.json
