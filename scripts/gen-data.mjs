@@ -4,6 +4,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
 
+// 사진 크기(가로·세로)를 미리 알아 두면 갤러리가 사진을 불러오기 전에 자리를 잡아 둘 수 있다.
+// sharp 는 Next.js 와 함께 설치된다. 없으면 크기 없이 진행한다.
+let sharp = null;
+try { sharp = (await import('sharp')).default; } catch { console.warn('  ! sharp 가 없어 사진 크기를 기록하지 않습니다.'); }
+async function size(file) {
+  if (!sharp) return {};
+  try {
+    const m = await sharp(file).metadata();
+    const rot = m.orientation >= 5; // 세로로 찍어 회전 정보만 있는 사진
+    return { w: rot ? m.height : m.width, h: rot ? m.width : m.height };
+  } catch { return {}; }
+}
+
 const cwd = process.cwd();
 const XLSX = path.join(cwd, 'data', 'races.xlsx');
 const PUB = path.join(cwd, 'public');
@@ -86,7 +99,7 @@ const images = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => 
 const pick = (files, base) => files.find((f) => f.toLowerCase().startsWith(base + '.'));
 
 // public/races/<ID> 또는 <ID 뒤에 띄어쓰기와 아무 이름> 폴더를 찾는다.
-function scanFolders(races) {
+async function scanFolders(races) {
   const dirs = fs.existsSync(RACES_DIR) ? fs.readdirSync(RACES_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : [];
   const ids = new Set(races.map((r) => r.id));
   for (const d of dirs) {
@@ -105,14 +118,17 @@ function scanFolders(races) {
     const main = pick(top, 'main');
     if (logo) r.logo = url('races', dir, logo);
     if (main) r.main = url('races', dir, main);
-    r.gallery = images(path.join(RACES_DIR, dir, 'gallery')).map((f) => url('races', dir, 'gallery', f));
+    r.gallery = [];
+    for (const f of images(path.join(RACES_DIR, dir, 'gallery'))) {
+      r.gallery.push({ src: url('races', dir, 'gallery', f), ...(await size(path.join(RACES_DIR, dir, 'gallery', f))) });
+    }
     const extra = top.filter((f) => f !== logo && f !== main);
     if (extra.length) warn(`public/races/${dir}: logo·main 이 아닌 사진은 gallery 폴더에 넣어 주세요 (${extra.join(', ')})`);
   }
 }
 
 const races = await readRaces();
-scanFolders(races);
+await scanFolders(races);
 races.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
 const heroFile = images(PUB).find((f) => /^hero\./i.test(f));
