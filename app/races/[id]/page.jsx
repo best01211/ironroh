@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import PhotoCard from '@/components/PhotoCard';
+import RacePhotos from '@/components/RacePhotos';
 import { getRaces, getRace, getGallery } from '@/lib/data';
 import { formatDate, opt } from '@/lib/format';
 
@@ -15,7 +15,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const race = getRace(id);
-  return { title: race ? `${race.name} · IronRoh` : 'IronRoh' };
+  if (!race) return { title: 'IronRoh' };
+  const title = `${race.name} · IronRoh`;
+  const description = [race.kind, formatDate(race.date), race.record, race.result, race.pb ? 'PB' : ''].filter(Boolean).join(' · ');
+  const image = race.main || race.gallery[0]?.src;
+  return {
+    title,
+    description,
+    openGraph: { type: 'article', siteName: 'IronRoh', locale: 'ko_KR', title, description, url: `/races/${race.id}`, ...(image ? { images: [image] } : {}) },
+  };
 }
 
 export default async function RaceDetail({ params }) {
@@ -79,11 +87,7 @@ export default async function RaceDetail({ params }) {
       {photos.length > 0 && (
         <div className="sec" style={{ paddingBottom: 72 }}>
           <h2 style={{ margin: '0 0 28px', fontSize: 24, fontWeight: 500 }}>이 대회의 사진</h2>
-          <div className="g3">
-            {photos.map((p, i) => (
-              <PhotoCard key={p.id} photo={p} i={i} />
-            ))}
-          </div>
+          <RacePhotos photos={photos} />
         </div>
       )}
 

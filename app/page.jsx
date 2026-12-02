@@ -3,12 +3,13 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PhotoCard from '@/components/PhotoCard';
 import RaceRow from '@/components/RaceRow';
-import { getMainPhotos, getRaces, hero as heroSrc } from '@/lib/data';
-import { opt } from '@/lib/format';
+import { getBests, getMainPhotos, getRaces, hero as heroSrc } from '@/lib/data';
+import { formatDate, opt } from '@/lib/format';
 
 export default function Home() {
   const races = getRaces();
   const photos = getMainPhotos(6);
+  const bests = getBests();
   const hero = heroSrc ? { src: heroSrc, raceName: 'IRONROH' } : photos[0];
   const fullCount = races.filter((r) => r.kind === '마라톤' && r.result === 'Finish').length;
   const pbCount = races.filter((r) => r.pb).length;
@@ -35,6 +36,24 @@ export default function Home() {
         <div className="stat"><b>{fullCount}</b><span>풀코스 완주</span></div>
         <div className="stat"><b>{pbCount}</b><span>PB 경신</span></div>
       </section>
+
+      {bests.length > 0 && (
+        <section className="sec">
+          <div className="sec-head">
+            <h2>종목별 최고 기록</h2>
+          </div>
+          <div className="pbs">
+            {bests.map((b) => (
+              <Link key={b.kind} href={`/races/${b.race.id}`} className="pb">
+                <span className="pb-k">{b.kind === '마라톤' ? '풀코스' : b.kind}</span>
+                <b className="pb-t">{b.race.record}</b>
+                {b.pace && <span className="pb-p">{b.pace}</span>}
+                <span className="pb-r">{b.race.name} · {formatDate(b.race.date)}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
 
       <section className="sec">
