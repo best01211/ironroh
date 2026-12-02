@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+.env*.local
+.vercel
+*.zip
+.claude/worktrees
+next-env.d.ts
